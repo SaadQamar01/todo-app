@@ -1,0 +1,195 @@
+@if (task()) {
+  <div class="task-details-container">
+    <mat-card class="task-details-card mat-elevation-z4">
+      <!-- Header Actions -->
+      <mat-card-header>
+        <div class="header-actions">
+          <button 
+            mat-stroked-button 
+            (click)="router.navigate(['/tasks'])"
+            class="back-button"
+          >
+            <mat-icon>arrow_back</mat-icon>
+            Back to Tasks
+          </button>
+          <div class="action-buttons">
+            <button 
+              mat-raised-button 
+              color="primary"
+              (click)="editTask()"
+            >
+              <mat-icon>edit</mat-icon>
+              Edit
+            </button>
+            <button 
+              mat-raised-button 
+              color="warn"
+              (click)="deleteTask()"
+            >
+              <mat-icon>delete</mat-icon>
+              Delete
+            </button>
+          </div>
+        </div>
+      </mat-card-header>
+
+      <mat-card-content>
+        <!-- Task Title and Status Toggle -->
+        <div class="task-header">
+          <h1 class="task-title" [class.completed]="task()?.completed">
+            {{ task()?.todo }}
+          </h1>
+          <button
+            mat-raised-button
+            [color]="task()?.completed ? 'accent' : 'primary'"
+            (click)="toggleStatus()"
+            class="status-toggle"
+          >
+            @if (task()?.completed) {
+              <ng-container>
+                <mat-icon>check_circle</mat-icon>
+                <span>Completed</span>
+              </ng-container>
+            } @else {
+              <ng-container>
+                <mat-icon>circle</mat-icon>
+                <span>To Do</span>
+              </ng-container>
+            }
+          </button>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <!-- Description Section -->
+        @if (task()?.description) {
+          <div class="description-section">
+            <h3 class="section-title">
+              <mat-icon>description</mat-icon>
+              Description
+            </h3>
+            <p class="description-text">{{ task()?.description }}</p>
+          </div>
+          <mat-divider></mat-divider>
+        }
+
+        <!-- Task Attributes Section -->
+        <div class="attributes-section">
+          <h3 class="section-title">
+            <mat-icon>info</mat-icon>
+            Task Information
+          </h3>
+          
+          <div class="attributes-grid">
+            <!-- Task ID -->
+            <div class="attribute-item">
+              <div class="attribute-label">
+                <mat-icon class="attribute-icon">tag</mat-icon>
+                Task ID
+              </div>
+              <div class="attribute-value">
+                <mat-chip>{{ getTaskId() }}</mat-chip>
+              </div>
+            </div>
+
+            <!-- Status -->
+            <div class="attribute-item">
+              <div class="attribute-label">
+                <mat-icon class="attribute-icon">flag</mat-icon>
+                Status
+              </div>
+              <div class="attribute-value">
+                <mat-chip-set>
+                  <mat-chip [class]="'status-chip ' + getStatusClass()">
+                    <mat-icon>{{ task()?.completed ? 'check_circle' : 'circle' }}</mat-icon>
+                    {{ task()?.completed ? 'Completed' : 'To Do' }}
+                  </mat-chip>
+                </mat-chip-set>
+              </div>
+            </div>
+
+            <!-- User ID -->
+            <div class="attribute-item">
+              <div class="attribute-label">
+                <mat-icon class="attribute-icon">person</mat-icon>
+                User ID
+              </div>
+              <div class="attribute-value">
+                <mat-chip>{{ getUserId() }}</mat-chip>
+              </div>
+            </div>
+
+            <!-- Priority -->
+            @if (task()?.priority) {
+              <div class="attribute-item">
+                <div class="attribute-label">
+                  <mat-icon class="attribute-icon">priority_high</mat-icon>
+                  Priority
+                </div>
+                <div class="attribute-value">
+                  <mat-chip-set>
+                    <mat-chip [class]="'priority-chip priority-' + task()?.priority">
+                      {{ task()?.priority }}
+                    </mat-chip>
+                  </mat-chip-set>
+                </div>
+              </div>
+            }
+
+            <!-- Created Date -->
+            @if (task()?.createdAt) {
+              <div class="attribute-item">
+                <div class="attribute-label">
+                  <mat-icon class="attribute-icon">schedule</mat-icon>
+                  Created
+                </div>
+                <div class="attribute-value">
+                  <span>{{ task()?.createdAt | date: 'medium' }}</span>
+                </div>
+              </div>
+            }
+
+            <!-- Updated Date -->
+            @if (task()?.updatedAt) {
+              <div class="attribute-item">
+                <div class="attribute-label">
+                  <mat-icon class="attribute-icon">update</mat-icon>
+                  Last Updated
+                </div>
+                <div class="attribute-value">
+                  <span>{{ task()?.updatedAt | date: 'medium' }}</span>
+                </div>
+              </div>
+            }
+
+            <!-- Due Date -->
+            @if (task()?.dueDate) {
+              <div class="attribute-item">
+                <div class="attribute-label">
+                  <mat-icon class="attribute-icon">event</mat-icon>
+                  Due Date
+                </div>
+                <div class="attribute-value">
+                  <span [class.overdue]="isOverdue()">
+                    <mat-icon [class.overdue-icon]="isOverdue()">event</mat-icon>
+                    {{ task()?.dueDate | date: 'medium' }}
+                    @if (isOverdue()) {
+                      <mat-chip color="warn" class="overdue-chip">
+                        Overdue
+                      </mat-chip>
+                    }
+                  </span>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+} @else {
+  <div class="loading-container">
+    <mat-spinner></mat-spinner>
+    <p>Loading task details...</p>
+  </div>
+}
